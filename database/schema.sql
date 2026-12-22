@@ -1,0 +1,67 @@
+-- 039 Digital Business Card Generator — MySQL 8 / InnoDB / utf8mb4
+-- The app also creates these tables if missing; import manually if you prefer.
+SET NAMES utf8mb4;
+
+CREATE TABLE IF NOT EXISTS users (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(120) NOT NULL,
+  email VARCHAR(190) NOT NULL UNIQUE,
+  pass_hash VARCHAR(255) NOT NULL,
+  role VARCHAR(20) NOT NULL DEFAULT 'user',
+  is_active INT NOT NULL DEFAULT 1,
+  created_at VARCHAR(19) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS password_resets (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL, token_hash VARCHAR(64) NOT NULL,
+  expires_at VARCHAR(19) NOT NULL, used_at VARCHAR(19) NULL,
+  created_at VARCHAR(19) NOT NULL, INDEX idx_reset_user (user_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS login_attempts (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  email VARCHAR(190) NOT NULL, ip_hash VARCHAR(64) NOT NULL,
+  success INT NOT NULL DEFAULT 0, created_at VARCHAR(19) NOT NULL,
+  INDEX idx_attempts (email, created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS audit_logs (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NULL, action VARCHAR(80) NOT NULL,
+  detail VARCHAR(255) NOT NULL DEFAULT '', created_at VARCHAR(19) NOT NULL,
+  INDEX idx_audit_time (created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS cards (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL, slug VARCHAR(60) NOT NULL UNIQUE,
+  name VARCHAR(120) NOT NULL, title VARCHAR(120) NOT NULL DEFAULT '',
+  company VARCHAR(120) NOT NULL DEFAULT '', photo_file VARCHAR(80) NOT NULL DEFAULT '',
+  phone VARCHAR(40) NOT NULL DEFAULT '', whatsapp VARCHAR(40) NOT NULL DEFAULT '',
+  email VARCHAR(190) NOT NULL DEFAULT '', website VARCHAR(255) NOT NULL DEFAULT '',
+  address VARCHAR(255) NOT NULL DEFAULT '', bio VARCHAR(600) NOT NULL DEFAULT '',
+  socials TEXT NOT NULL, services VARCHAR(600) NOT NULL DEFAULT '',
+  theme VARCHAR(30) NOT NULL DEFAULT 'indigo', color VARCHAR(7) NOT NULL DEFAULT '',
+  visibility TEXT NOT NULL,
+  is_published INT NOT NULL DEFAULT 0, is_default INT NOT NULL DEFAULT 0,
+  created_at VARCHAR(19) NOT NULL, updated_at VARCHAR(19) NOT NULL,
+  INDEX idx_cards_user (user_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS leads (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  card_id INT NOT NULL, name VARCHAR(120) NOT NULL,
+  phone VARCHAR(40) NOT NULL DEFAULT '', email VARCHAR(190) NOT NULL DEFAULT '',
+  message VARCHAR(1000) NOT NULL DEFAULT '', is_read INT NOT NULL DEFAULT 0,
+  ip_hash VARCHAR(64) NOT NULL DEFAULT '', created_at VARCHAR(19) NOT NULL,
+  INDEX idx_leads_card (card_id, created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS card_events (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  card_id INT NOT NULL, kind VARCHAR(20) NOT NULL,
+  ip_hash VARCHAR(64) NOT NULL, day VARCHAR(10) NOT NULL,
+  created_at VARCHAR(19) NOT NULL,
+  INDEX idx_events (card_id, day, kind)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
